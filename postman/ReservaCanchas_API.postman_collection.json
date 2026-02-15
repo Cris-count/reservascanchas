@@ -1,0 +1,329 @@
+{
+	"info": {
+		"_postman_id": "12345678-1234-1234-1234-123456789abc",
+		"name": "ReservaCanchas API",
+		"description": "API REST para reserva de canchas. Autenticación JWT.\n\n**Usuarios precargados (DataSeeder):**\n- Admin: `admin@reservacanchas.com` / `admin123`\n- User: `user@example.com` / `user123`\n\n**Canchas precargadas:** 3 (id 1, 2, 3): Fútbol 5, Fútbol 11, Tenis\n\n**Nota:** Si el puerto 8080 está ocupado, cambia `baseUrl` a `http://localhost:8081` (o el puerto que uses).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "token",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Registrar Usuario",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"nuevo@example.com\",\n    \"password\": \"password123\",\n    \"role\": \"USER\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "register"]
+						},
+						"description": "Registra un nuevo usuario. Roles: `USER` o `ADMIN`."
+					}
+				},
+				{
+					"name": "Login Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.token) {",
+									"        pm.collectionVariables.set('token', json.token);",
+									"        console.log('Token guardado en variable de colección');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@reservacanchas.com\",\n    \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Login como ADMIN. El token se guarda automáticamente en la variable `token`."
+					}
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.token) {",
+									"        pm.collectionVariables.set('token', json.token);",
+									"        console.log('Token guardado en variable de colección');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"user@example.com\",\n    \"password\": \"user123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Login como USER. El token se guarda automáticamente en la variable `token`."
+					}
+				}
+			]
+		},
+		{
+			"name": "Reservas",
+			"item": [
+				{
+					"name": "Mis Reservas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservas/mias",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "reservas", "mias"]
+						},
+						"description": "Lista las reservas del usuario autenticado. Requiere token (USER o ADMIN)."
+					}
+				},
+				{
+					"name": "Todas las Reservas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservas",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "reservas"]
+						},
+						"description": "Lista todas las reservas. Requiere token (USER o ADMIN)."
+					}
+				},
+				{
+					"name": "Crear Reserva",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"canchaId\": 1,\n    \"fecha\": \"2026-02-15\",\n    \"hora\": \"14:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservas",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "reservas"]
+						},
+						"description": "Crea una reserva. `canchaId`: 1, 2 o 3. `fecha`: YYYY-MM-DD. `hora`: HH:mm"
+					}
+				},
+				{
+					"name": "Actualizar Reserva",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"canchaId\": 2,\n    \"fecha\": \"2026-02-16\",\n    \"hora\": \"16:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservas/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "reservas", "1"]
+						},
+						"description": "Actualiza la reserva con id indicado en el path."
+					}
+				},
+				{
+					"name": "Eliminar Reserva",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservas/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "reservas", "1"]
+						},
+						"description": "Elimina la reserva con id indicado en el path. Respuesta: 204 No Content."
+					}
+				}
+			]
+		},
+		{
+			"name": "Canchas (solo ADMIN)",
+			"item": [
+				{
+					"name": "Listar Canchas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/canchas",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "canchas"]
+						},
+						"description": "Lista todas las canchas. Solo ADMIN."
+					}
+				},
+				{
+					"name": "Crear Cancha",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Cancha Paddle\",\n    \"tipo\": \"Paddle\",\n    \"disponible\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/canchas",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "canchas"]
+						},
+						"description": "Crea una nueva cancha. Solo ADMIN."
+					}
+				},
+				{
+					"name": "Actualizar Cancha",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Cancha Fútbol 5 (cerrada)\",\n    \"tipo\": \"Fútbol 5\",\n    \"disponible\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/canchas/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "canchas", "1"]
+						},
+						"description": "Actualiza la cancha con id indicado en el path. Solo ADMIN."
+					}
+				},
+				{
+					"name": "Eliminar Cancha",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/canchas/4",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "canchas", "4"]
+						},
+						"description": "Elimina la cancha. Usa un id que exista. Solo ADMIN."
+					}
+				}
+			]
+		}
+	]
+}
